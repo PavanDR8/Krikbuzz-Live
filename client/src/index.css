@@ -1,0 +1,12 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body { @apply bg-navy-900 text-slate-100 antialiased; font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+.card { @apply rounded-2xl border border-white/10 bg-navy-800 p-4; }
+.btn { @apply rounded-lg px-4 py-2 text-sm font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-ai disabled:opacity-50; }
+.btn-primary { @apply bg-ai text-white hover:brightness-110; }
+.btn-ghost { @apply border border-white/15 text-slate-200 hover:bg-white/5; }
+.input { @apply w-full rounded-lg border border-white/15 bg-navy-900 px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-ai; }
+.sr-only-live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }

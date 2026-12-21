@@ -1,0 +1,26 @@
+# Render Blueprint: create a Web Service for the API + WebSocket server.
+# IMPORTANT: free instances sleep when idle, which stops the demo match. Use an always-on plan,
+# or ping /api/health every ~5 minutes from an external monitor.
+services:
+  - type: web
+    name: krikbuzz-live-api
+    runtime: node
+    rootDir: server
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL        # Neon DIRECT (non-pooled) connection string
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: CORS_ORIGINS        # e.g. https://krikbuzz-live.vercel.app
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
