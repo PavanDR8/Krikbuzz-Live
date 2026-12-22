@@ -1,3 +1,4 @@
+import 'dotenv/config';
 // Imported first by every DB test: points the app at the TEST database and resets it.
 process.env.NODE_ENV = 'test';
 process.env.DATABASE_URL = process.env.TEST_DATABASE_URL || 'postgres://postgres:postgres@localhost:5432/krikbuzz_test';
