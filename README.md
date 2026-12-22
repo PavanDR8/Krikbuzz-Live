@@ -113,3 +113,8 @@ Verified in a Linux sandbox with PostgreSQL 16: all 33 server tests pass; the re
 - Installed frontend dependencies and started the React application.
 - Verified the match dashboard after login.
 - Confirmed automatic score, over, and ball-by-ball commentary updates.
+## Reconnect replay test
+Run `node server/scripts/reconnect-test.js ws://localhost:4000 15` while the server is running.
+The script receives live balls, disconnects for 15 s, reconnects with `since=<last seq>` and checks that
+every missed ball arrives once and in order. Result on 22 Dec 2026: PASS
+(live seq 5680-5682, replayed seq 5683-5689, no gaps, no duplicates).
