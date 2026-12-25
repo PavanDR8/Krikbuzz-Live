@@ -35,7 +35,7 @@ export async function moderate(
       json: true,
       maxTokens: 60,
       temperature: 0,
-      retries: 1,
+      retries: 0,
       timeoutMs: 5000,
     });
 
