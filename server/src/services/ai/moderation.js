@@ -10,18 +10,13 @@ export const localCheck = (text) => !BLOCKED.test(text);
 const SYSTEM = `You moderate a live cricket fan chat.
 Reject: harassment, hate speech, threats, slurs, sexual content, spam/scams.
 Allow: banter, criticism of players/teams without abuse, strong opinions.
-Return an accurate moderation decision.`;
 
-// Strict JSON Schema for Groq Structured Outputs.
-const MODERATION_SCHEMA = {
-  type: 'object',
-  properties: {
-    allowed: { type: 'boolean' },
-    reason: { type: 'string' },
-  },
-  required: ['allowed', 'reason'],
-  additionalProperties: false,
-};
+You MUST return only valid JSON in this exact structure:
+{"allowed": true, "reason": "Safe message"}
+
+The "allowed" field must be a boolean.
+The "reason" field must be a string.
+Do not include markdown, code fences, or any text outside the JSON object.`;
 
 /**
  * Fails closed when AI moderation is unavailable.
@@ -43,7 +38,7 @@ export async function moderate(
     const raw = await llm.chat({
       system: SYSTEM,
       user: text,
-      jsonSchema: MODERATION_SCHEMA,
+      json: true,
       maxTokens: 60,
       temperature: 0,
       priority: 'high',

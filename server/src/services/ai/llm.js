@@ -199,14 +199,21 @@ export async function chat({
 
       if (!res.ok) {
         let message = '';
+        let failedGeneration = '';
 
         try {
-          message = String((await res.json())?.error?.message || '').slice(0, 300);
+          const body = await res.json();
+          message = String(body?.error?.message || '').slice(0, 300);
+          failedGeneration = String(body?.error?.failed_generation || '').slice(0, 500);
         } catch {
           message = 'Unable to read error response';
         }
 
         console.error(`[llm] HTTP ${res.status}:`, message || 'No error message');
+
+        if (failedGeneration) {
+          console.error('[llm] Failed generation:', failedGeneration);
+        }
 
         throw new LlmUnavailable(
           `LLM HTTP ${res.status}: ${message || 'Unknown error'}`,
