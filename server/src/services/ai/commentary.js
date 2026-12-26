@@ -35,9 +35,8 @@ export const isNotable = (b) => Boolean(b.wicket || b.runs >= 4 || b.extras > 0 
 
 const SYSTEM = 'You are a cricket commentator. Write ONE short line (max 20 words) of commentary using ONLY the delivery facts provided. Do not invent names, scores, or events. No quotes, no line breaks.';
 
-export async function generateCommentary(ball, llm = realLlm) {
+export async function generateCommentary(ball, llm = realLlm, { mode = env.commentaryAiMode } = {}) {
   const facts = { batsman: ball.batsman, bowler: ball.bowler, over: `${ball.over}.${ball.ball}`, runs_off_bat: ball.runs, extras: ball.extras, extra_type: ball.extra_type, wicket: ball.wicket, wicket_type: ball.wicket_type, legal_delivery: ball.legal };
-  const mode = env.commentaryAiMode;
   if (mode === 'off' || (mode !== 'all' && !isNotable(ball))) return { text: fallbackCommentary(ball), status: 'fallback' };
   try {
     const text = (await llm.chat({ system: SYSTEM, user: JSON.stringify(facts), maxTokens: 60, priority: 'low', retries: 0 })).replace(/^["']|["']$/g, '').trim();

@@ -12,12 +12,12 @@ const ls = (balls) => ({ innings: 1, balls, rules: { maxOvers: 20 }, state: repl
 const mk = (o) => ({ runs: 0, extras: 0, extra_type: null, wicket: false, legal: true, over: 0, ball: 1, batsman: 'P', ...o });
 
 test('commentary: AI line used when it matches facts', async () => {
-  const r = await generateCommentary(b, { chat: async () => 'FOUR! A well-timed shot races to the boundary.' });
+  const r = await generateCommentary(b, { chat: async () => 'FOUR! A well-timed shot races to the boundary.' }, { mode: 'all' });
   assert.equal(r.status, 'ai');
 });
 test('commentary: hallucinated wicket/six rejected -> fallback', async () => {
   assert.equal(validateCommentary('SIX! Clean bowled!', b), false);
-  const r = await generateCommentary(b, { chat: async () => 'He is dismissed!' });
+  const r = await generateCommentary(b, { chat: async () => 'He is dismissed!' }, { mode: 'all' });
   assert.equal(r.status, 'fallback');
 });
 test('commentary: AI failure gives neutral fallback and never throws', async () => {
