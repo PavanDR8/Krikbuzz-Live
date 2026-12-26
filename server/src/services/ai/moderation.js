@@ -39,7 +39,7 @@ export async function moderate(
       system: SYSTEM,
       user: text,
       json: true,
-      maxTokens: 60,
+      maxTokens: 256,
       temperature: 0,
       priority: 'high',
       retries: 1,
