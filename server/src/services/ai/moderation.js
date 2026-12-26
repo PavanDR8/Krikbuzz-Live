@@ -1,4 +1,3 @@
-
 import { env } from '../../config/env.js';
 import { HttpError } from '../../utils/errors.js';
 import * as realLlm from './llm.js';
@@ -35,7 +34,8 @@ export async function moderate(
       json: true,
       maxTokens: 60,
       temperature: 0,
-      retries: 0,
+      priority: 'high',
+      retries: 1,
       timeoutMs: 5000,
     });
 

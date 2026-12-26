@@ -1,4 +1,5 @@
 import { query } from '../../config/db.js';
+import { env } from '../../config/env.js';
 import { bus } from '../bus.js';
 import * as realLlm from './llm.js';
 
@@ -29,12 +30,17 @@ export function validateCommentary(text, b) {
   return true;
 }
 
+/** Wickets, boundaries and extras are worth an AI line; dot balls and singles use the fallback text. */
+export const isNotable = (b) => Boolean(b.wicket || b.runs >= 4 || b.extras > 0 || b.extra_type);
+
 const SYSTEM = 'You are a cricket commentator. Write ONE short line (max 20 words) of commentary using ONLY the delivery facts provided. Do not invent names, scores, or events. No quotes, no line breaks.';
 
 export async function generateCommentary(ball, llm = realLlm) {
   const facts = { batsman: ball.batsman, bowler: ball.bowler, over: `${ball.over}.${ball.ball}`, runs_off_bat: ball.runs, extras: ball.extras, extra_type: ball.extra_type, wicket: ball.wicket, wicket_type: ball.wicket_type, legal_delivery: ball.legal };
+  const mode = env.commentaryAiMode;
+  if (mode === 'off' || (mode !== 'all' && !isNotable(ball))) return { text: fallbackCommentary(ball), status: 'fallback' };
   try {
-    const text = (await llm.chat({ system: SYSTEM, user: JSON.stringify(facts), maxTokens: 60 })).replace(/^["']|["']$/g, '').trim();
+    const text = (await llm.chat({ system: SYSTEM, user: JSON.stringify(facts), maxTokens: 60, priority: 'low', retries: 0 })).replace(/^["']|["']$/g, '').trim();
     if (validateCommentary(text, ball)) return { text, status: 'ai' };
   } catch { /* fall through to fallback */ }
   return { text: fallbackCommentary(ball), status: 'fallback' };
