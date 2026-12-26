@@ -117,7 +117,17 @@ export async function chat({ system, user, json = false, maxTokens = 120, temper
         throw new LlmUnavailable('LLM HTTP 429');
       }
       if (res.status >= 500) throw new Error(`LLM HTTP ${res.status}`);
-      if (!res.ok) throw new LlmUnavailable(`LLM HTTP ${res.status}`);
+      if (!res.ok) {
+  let message = '';
+  try {
+    message = String((await res.json())?.error?.message || '').slice(0, 300);
+  } catch {
+    message = 'Unable to read error response';
+  }
+
+  console.error(`[llm] HTTP ${res.status}:`, message || 'No error message');
+  throw new LlmUnavailable(`LLM HTTP ${res.status}: ${message || 'Unknown error'}`);
+}
       const data = await res.json();
       const text = data.choices?.[0]?.message?.content?.trim();
       if (!text) throw new Error('empty LLM response');
