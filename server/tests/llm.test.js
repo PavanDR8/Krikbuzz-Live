@@ -9,6 +9,38 @@ test.afterEach(() => { globalThis.fetch = realFetch; _resetLlmState(); env.groqA
 const ok = (text) => new Response(JSON.stringify({ choices: [{ message: { content: text } }] }), { status: 200 });
 const limited = (headers, message = 'Rate limit reached (RPM)') => new Response(JSON.stringify({ error: { message } }), { status: 429, headers });
 const args = { system: 's', user: 'u' };
+test('JSON Schema: sends Groq strict structured output format', async () => {
+  env.groqApiKey = 'test-key';
+
+  const schema = {
+    type: 'object',
+    properties: {
+      allowed: { type: 'boolean' },
+      reason: { type: 'string' },
+    },
+    required: ['allowed', 'reason'],
+    additionalProperties: false,
+  };
+
+  let request;
+
+  mockFetch(async (_url, options) => {
+    request = JSON.parse(options.body);
+    return ok('{"allowed":true,"reason":"Safe message"}');
+  });
+
+  const result = await chat({
+    ...args,
+    jsonSchema: schema,
+    temperature: 0,
+  });
+
+  assert.equal(result, '{"allowed":true,"reason":"Safe message"}');
+  assert.equal(request.response_format.type, 'json_schema');
+  assert.equal(request.response_format.json_schema.name, 'moderation_result');
+  assert.equal(request.response_format.json_schema.strict, true);
+  assert.deepEqual(request.response_format.json_schema.schema, schema);
+});
 
 test('parseDurationMs understands Groq header formats', () => {
   assert.equal(parseDurationMs('2'), 2000);

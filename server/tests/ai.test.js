@@ -35,7 +35,7 @@ test('commentary queue is async and saves results', async () => {
 
 test('moderation: abusive rejected locally; AI verdict honoured; fails closed', async () => {
   assert.equal((await moderate('you are a stupid idiot', { llm: down })).allowed, false);
-  assert.equal((await moderate('Great shot!', { llm: { chat: async () => '{"allowed": true}' } })).allowed, true);
+  assert.equal((await moderate('Great shot!', { llm: { chat: async () => '{"allowed": true, "reason": "Safe message"}' } })).allowed, true);
   assert.equal((await moderate('hmm', { llm: { chat: async () => '{"allowed": false, "reason": "spam"}' } })).allowed, false);
   await assert.rejects(moderate('Great shot!', { llm: down, failMode: 'closed' }), (e) => e.status === 503);
   assert.equal((await moderate('Great shot!', { llm: down, failMode: 'local' })).allowed, true);

@@ -7,9 +7,21 @@ const BLOCKED = /\b(kill yourself|kys|idiot|moron|scum|bastard|stupid|f+u+c+k+|s
 
 export const localCheck = (text) => !BLOCKED.test(text);
 
-const SYSTEM = `You moderate a live cricket fan chat. Reject: harassment, hate speech, threats, slurs, sexual content, spam/scams.
+const SYSTEM = `You moderate a live cricket fan chat.
+Reject: harassment, hate speech, threats, slurs, sexual content, spam/scams.
 Allow: banter, criticism of players/teams without abuse, strong opinions.
-Reply ONLY with JSON: {"allowed": true|false, "reason": "short reason"}`;
+Return an accurate moderation decision.`;
+
+// Strict JSON Schema for Groq Structured Outputs.
+const MODERATION_SCHEMA = {
+  type: 'object',
+  properties: {
+    allowed: { type: 'boolean' },
+    reason: { type: 'string' },
+  },
+  required: ['allowed', 'reason'],
+  additionalProperties: false,
+};
 
 /**
  * Fails closed when AI moderation is unavailable.
@@ -31,7 +43,7 @@ export async function moderate(
     const raw = await llm.chat({
       system: SYSTEM,
       user: text,
-      json: true,
+      jsonSchema: MODERATION_SCHEMA,
       maxTokens: 60,
       temperature: 0,
       priority: 'high',
@@ -39,9 +51,12 @@ export async function moderate(
       timeoutMs: 5000,
     });
 
-    const parsed = JSON.parse(raw.replace(/```json|```/g, '').trim());
+    const parsed = JSON.parse(raw);
 
-    if (typeof parsed.allowed !== 'boolean') {
+    if (
+      typeof parsed.allowed !== 'boolean'
+      || typeof parsed.reason !== 'string'
+    ) {
       throw new Error('Invalid moderation response format');
     }
 
@@ -53,7 +68,6 @@ export async function moderate(
       source: 'ai',
     };
   } catch (err) {
-    // Log the error for diagnosis without exposing API credentials.
     console.error(
       '[moderation] AI check failed:',
       err?.message || 'Unknown error',
